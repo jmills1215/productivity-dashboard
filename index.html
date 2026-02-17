@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Productivity Dashboard - Demo</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+    <!-- Babel for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Recharts for visualizations -->
+    <script src="https://unpkg.com/recharts@2.5.0/dist/Recharts.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Brand colors */
+        .bg-gradient-maroon {
+            background-color: #800020;
+        }
+
+        .text-gradient-maroon {
+            color: #800020;
+        }
+
+        .border-gradient-maroon {
+            border-color: #800020;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+        const { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } = Recharts;
+
+        // Sample data matching the enterprise data model
+        const sampleData = {
+            factActivity: [
+                { dateKey: '2024-12-01', agentId: 1, teamId: 1, calls: 45, hoursWorked: 8, target: 40, missed: 5, talkMinutes: 180 },
+                { dateKey: '2024-12-01', agentId: 2, teamId: 1, calls: 52, hoursWorked: 8.5, target: 40, missed: 3, talkMinutes: 210 },
+                { dateKey: '2024-12-01', agentId: 3, teamId: 2, calls: 38, hoursWorked: 7.5, target: 40, missed: 8, talkMinutes: 145 },
+                { dateKey: '2024-12-01', agentId: 4, teamId: 2, calls: 61, hoursWorked: 9, target: 40, missed: 2, talkMinutes: 240 },
+                { dateKey: '2024-12-01', agentId: 5, teamId: 3, calls: 33, hoursWorked: 8, target: 40, missed: 12, talkMinutes: 120 },
+                { dateKey: '2024-12-02', agentId: 1, teamId: 1, calls: 48, hoursWorked: 8, target: 40, missed: 4, talkMinutes: 190 },
+                { dateKey: '2024-12-02', agentId: 2, teamId: 1, calls: 55, hoursWorked: 8, target: 40, missed: 2, talkMinutes: 220 },
+                { dateKey: '2024-12-02', agentId: 3, teamId: 2, calls: 42, hoursWorked: 8, target: 40, missed: 6, talkMinutes: 165 },
+                { dateKey: '2024-12-02', agentId: 4, teamId: 2, calls: 58, hoursWorked: 8.5, target: 40, missed: 3, talkMinutes: 230 },
+                { dateKey: '2024-12-02', agentId: 5, teamId: 3, calls: 29, hoursWorked: 7, target: 40, missed: 15, talkMinutes: 100 },
+                { dateKey: '2024-12-03', agentId: 1, teamId: 1, calls: 51, hoursWorked: 8.5, target: 40, missed: 3, talkMinutes: 200 },
+                { dateKey: '2024-12-03', agentId: 2, teamId: 1, calls: 49, hoursWorked: 8, target: 40, missed: 4, talkMinutes: 195 },
+                { dateKey: '2024-12-03', agentId: 3, teamId: 2, calls: 44, hoursWorked: 8, target: 40, missed: 5, talkMinutes: 175 },
+                { dateKey: '2024-12-03', agentId: 4, teamId: 2, calls: 63, hoursWorked: 9, target: 40, missed: 1, talkMinutes: 250 },
+                { dateKey: '2024-12-03', agentId: 5, teamId: 3, calls: 35, hoursWorked: 8, target: 40, missed: 10, talkMinutes: 130 },
+                { dateKey: '2024-12-04', agentId: 1, teamId: 1, calls: 47, hoursWorked: 8, target: 40, missed: 4, talkMinutes: 185 },
+                { dateKey: '2024-12-04', agentId: 2, teamId: 1, calls: 53, hoursWorked: 8, target: 40, missed: 3, talkMinutes: 215 },
+                { dateKey: '2024-12-04', agentId: 3, teamId: 2, calls: 40, hoursWorked: 8, target: 40, missed: 7, talkMinutes: 160 },
+                { dateKey: '2024-12-04', agentId: 4, teamId: 2, calls: 59, hoursWorked: 8.5, target: 40, missed: 2, talkMinutes: 235 },
+                { dateKey: '2024-12-04', agentId: 5, teamId: 3, calls: 31, hoursWorked: 7.5, target: 40, missed: 13, talkMinutes: 115 },
+                { dateKey: '2024-12-05', agentId: 1, teamId: 1, calls: 50, hoursWorked: 8.5, target: 40, missed: 3, talkMinutes: 195 },
+                { dateKey: '2024-12-05', agentId: 2, teamId: 1, calls: 51, hoursWorked: 8, target: 40, missed: 4, talkMinutes: 205 },
+                { dateKey: '2024-12-05', agentId: 3, teamId: 2, calls: 43, hoursWorked: 8, target: 40, missed: 6, talkMinutes: 170 },
+                { dateKey: '2024-12-05', agentId: 4, teamId: 2, calls: 62, hoursWorked: 9, target: 40, missed: 1, talkMinutes: 245 },
+                { dateKey: '2024-12-05', agentId: 5, teamId: 3, calls: 34, hoursWorked: 8, target: 40, missed: 11, talkMinutes: 125 },
+            ],
+            agents: [
+                { agentId: 1, agentName: 'Sarah Johnson', role: 'Senior Rep', teamId: 1 },
+                { agentId: 2, agentName: 'Mike Chen', role: 'Rep', teamId: 1 },
+                { agentId: 3, agentName: 'Emily Davis', role: 'Rep', teamId: 2 },
+                { agentId: 4, agentName: 'James Wilson', role: 'Senior Rep', teamId: 2 },
+                { agentId: 5, agentName: 'Alex Thompson', role: 'Rep', teamId: 3 },
+            ],
+            teams: [
+                { teamId: 1, teamName: 'GIB (Insurance & Benefits)' },
+                { teamId: 2, teamName: 'GFG (Financial Group)' },
+                { teamId: 3, teamName: 'Apex Investments' },
+            ]
+        };
+
+        // Icon Components (simplified versions)
+        const TrendingUpIcon = () => (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        );
+
+        const UsersIcon = () => (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        );
+
+        const CalendarIcon = () => (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        );
+
+        const ArrowUpIcon = () => (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+        );
+
+        const ArrowDownIcon = () => (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>
+        );
+
+        // KPI Card Component
+        const KPICard = ({ title, value, subtitle, trend, trendDirection }) => (
+            <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+                <p className="text-gray-500 text-sm font-medium mb-1">{title}</p>
+                <div className="flex items-end gap-3">
+                    <p className="text-3xl font-bold text-gray-900">{value}</p>
+                    {trend && (
+                        <div className={`flex items-center text-sm font-medium ${trendDirection === 'up' ? 'text-green-600' : 'text-red-500'}`}>
+                            {trendDirection === 'up' ? <ArrowUpIcon /> : <ArrowDownIcon />}
+                            {trend}
+                        </div>
+                    )}
+                </div>
+                {subtitle && <p className="text-gray-400 text-xs mt-1">{subtitle}</p>}
+            </div>
+        );
+
+        // Status indicator for performance
+        const StatusBadge = ({ value, thresholds = { good: 90, warn: 75 } }) => {
+            let color = 'bg-green-100 text-green-800';
+            if (value < thresholds.warn) color = 'bg-red-100 text-red-800';
+            else if (value < thresholds.good) color = 'bg-yellow-100 text-yellow-800';
+            return <span className={`px-2 py-1 rounded text-xs font-medium ${color}`}>{value.toFixed(1)}%</span>;
+        };
+
+        function Dashboard() {
+            const [activePage, setActivePage] = useState('executive');
+            const [selectedTeam, setSelectedTeam] = useState('all');
+            const [dateRange, setDateRange] = useState('all');
+
+            // Calculate metrics
+            const metrics = useMemo(() => {
+                let filtered = sampleData.factActivity;
+                if (selectedTeam !== 'all') {
+                    filtered = filtered.filter(f => f.teamId === parseInt(selectedTeam));
+                }
+
+                const totalCalls = filtered.reduce((sum, r) => sum + r.calls, 0);
+                const totalMissed = filtered.reduce((sum, r) => sum + r.missed, 0);
+                const totalHours = filtered.reduce((sum, r) => sum + r.hoursWorked, 0);
+                const totalTarget = filtered.reduce((sum, r) => sum + r.target, 0);
+                const totalTalkMinutes = filtered.reduce((sum, r) => sum + r.talkMinutes, 0);
+                const missedPct = totalCalls > 0 ? (totalMissed / totalCalls) * 100 : 0;
+                const goalPct = totalTarget > 0 ? (totalCalls / totalTarget) * 100 : 0;
+
+                return { totalCalls, totalMissed, totalHours, totalTarget, totalTalkMinutes, missedPct, goalPct };
+            }, [selectedTeam, dateRange]);
+
+            // Trend data for line chart
+            const trendData = useMemo(() => {
+                const byDate = {};
+                let filtered = sampleData.factActivity;
+                if (selectedTeam !== 'all') {
+                    filtered = filtered.filter(f => f.teamId === parseInt(selectedTeam));
+                }
+                filtered.forEach(r => {
+                    if (!byDate[r.dateKey]) byDate[r.dateKey] = { date: r.dateKey, calls: 0, missed: 0 };
+                    byDate[r.dateKey].calls += r.calls;
+                    byDate[r.dateKey].missed += r.missed;
+                });
+                return Object.values(byDate).map(d => ({
+                    ...d,
+                    missedPct: d.calls > 0 ? ((d.missed / d.calls) * 100).toFixed(1) : 0,
+                    displayDate: d.date.slice(5)
+                }));
+            }, [selectedTeam]);
+
+            // Team performance data
+            const teamData = useMemo(() => {
+                return sampleData.teams.map(team => {
+                    const teamRecords = sampleData.factActivity.filter(f => f.teamId === team.teamId);
+                    const calls = teamRecords.reduce((s, r) => s + r.calls, 0);
+                    const missed = teamRecords.reduce((s, r) => s + r.missed, 0);
+                    const target = teamRecords.reduce((s, r) => s + r.target, 0);
+                    const talkMins = teamRecords.reduce((s, r) => s + r.talkMinutes, 0);
+                    return {
+                        ...team,
+                        calls,
+                        missed,
+                        missedPct: calls > 0 ? (missed / calls) * 100 : 0,
+                        goalPct: target > 0 ? (calls / target) * 100 : 0,
+                        talkMinutes: talkMins
+                    };
+                });
+            }, []);
+
+            // Agent performance data
+            const agentData = useMemo(() => {
+                return sampleData.agents.map(agent => {
+                    let agentRecords = sampleData.factActivity.filter(f => f.agentId === agent.agentId);
+                    if (selectedTeam !== 'all') {
+                        agentRecords = agentRecords.filter(f => f.teamId === parseInt(selectedTeam));
+                    }
+                    const calls = agentRecords.reduce((s, r) => s + r.calls, 0);
+                    const missed = agentRecords.reduce((s, r) => s + r.missed, 0);
+                    const target = agentRecords.reduce((s, r) => s + r.target, 0);
+                    const hours = agentRecords.reduce((s, r) => s + r.hoursWorked, 0);
+                    const talkMins = agentRecords.reduce((s, r) => s + r.talkMinutes, 0);
+                    const team = sampleData.teams.find(t => t.teamId === agent.teamId);
+                    return {
+                        ...agent,
+                        teamName: team?.teamName || 'Unknown',
+                        calls,
+                        missed,
+                        missedPct: calls > 0 ? (missed / calls) * 100 : 0,
+                        goalPct: target > 0 ? (calls / target) * 100 : 0,
+                        hours,
+                        talkMinutes: talkMins
+                    };
+                }).filter(a => selectedTeam === 'all' || a.teamId === parseInt(selectedTeam))
+                  .sort((a, b) => a.missedPct - b.missedPct);
+            }, [selectedTeam]);
+
+            const navItems = [
+                { id: 'executive', label: 'Executive Overview', icon: TrendingUpIcon },
+                { id: 'team', label: 'Team Performance', icon: UsersIcon },
+                { id: 'daily', label: 'Daily Metrics', icon: CalendarIcon },
+            ];
+
+            return (
+                <div className="flex h-screen bg-gray-50">
+                    {/* Left Navigation */}
+                    <nav className="w-56 bg-black flex flex-col">
+                        <div className="p-4 border-b border-gray-800">
+                            <h1 className="text-white font-bold text-lg">APEX</h1>
+                            <p className="text-gray-400 text-xs">Productivity Dashboard</p>
+                        </div>
+                        <div className="flex-1 py-4">
+                            {navItems.map(item => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => setActivePage(item.id)}
+                                    className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
+                                        activePage === item.id
+                                            ? 'bg-gradient-maroon text-white'
+                                            : 'text-gray-300 hover:bg-gray-800'
+                                    }`}
+                                >
+                                    <item.icon />
+                                    <span className="text-sm font-medium">{item.label}</span>
+                                </button>
+                            ))}
+                        </div>
+                        <div className="p-4 border-t border-gray-800">
+                            <p className="text-gray-500 text-xs">Demo Version</p>
+                            <p className="text-gray-400 text-xs">Sample Data Only</p>
+                        </div>
+                    </nav>
+
+                    {/* Main Content */}
+                    <main className="flex-1 overflow-auto">
+                        <header className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+                            <h2 className="text-xl font-semibold text-gray-900">
+                                {navItems.find(n => n.id === activePage)?.label}
+                            </h2>
+                            <div className="flex gap-3">
+                                <select
+                                    value={selectedTeam}
+                                    onChange={(e) => setSelectedTeam(e.target.value)}
+                                    className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                                >
+                                    <option value="all">All Teams</option>
+                                    {sampleData.teams.map(t => (
+                                        <option key={t.teamId} value={t.teamId}>{t.teamName}</option>
+                                    ))}
+                                </select>
+                                <select
+                                    value={dateRange}
+                                    onChange={(e) => setDateRange(e.target.value)}
+                                    className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white"
+                                >
+                                    <option value="all">All Time</option>
+                                    <option value="wtd">Week to Date</option>
+                                    <option value="mtd">Month to Date</option>
+                                </select>
+                            </div>
+                        </header>
+
+                        <div className="p-6">
+                            {/* Executive Overview */}
+                            {activePage === 'executive' && (
+                                <div className="space-y-6">
+                                    <div className="grid grid-cols-4 gap-4">
+                                        <KPICard
+                                            title="Total Calls"
+                                            value={metrics.totalCalls.toLocaleString()}
+                                            trend="+12.3%"
+                                            trendDirection="up"
+                                            subtitle="vs prior period"
+                                        />
+                                        <KPICard
+                                            title="Missed %"
+                                            value={`${metrics.missedPct.toFixed(1)}%`}
+                                            trend="-2.1%"
+                                            trendDirection="up"
+                                            subtitle="Lower is better"
+                                        />
+                                        <KPICard
+                                            title="Talk Minutes"
+                                            value={metrics.totalTalkMinutes.toLocaleString()}
+                                            trend="+8.5%"
+                                            trendDirection="up"
+                                            subtitle="Total talk time"
+                                        />
+                                        <KPICard
+                                            title="Goal Achievement"
+                                            value={`${metrics.goalPct.toFixed(0)}%`}
+                                            trend="+5.2%"
+                                            trendDirection="up"
+                                            subtitle="vs target"
+                                        />
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-6">
+                                        <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+                                            <h3 className="font-semibold text-gray-900 mb-4">Call Volume Trend</h3>
+                                            <ResponsiveContainer width="100%" height={250}>
+                                                <LineChart data={trendData}>
+                                                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                                                    <XAxis dataKey="displayDate" tick={{ fontSize: 12 }} />
+                                                    <YAxis tick={{ fontSize: 12 }} />
+                                                    <Tooltip />
+                                                    <Line type="monotone" dataKey="calls" stroke="#800020" strokeWidth={2} dot={{ fill: '#800020' }} />
+                                                </LineChart>
+                                            </ResponsiveContainer>
+                                        </div>
+                                        <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+                                            <h3 className="font-semibold text-gray-900 mb-4">Team Goal Pacing</h3>
+                                            <ResponsiveContainer width="100%" height={250}>
+                                                <BarChart data={teamData} layout="vertical">
+                                                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                                                    <XAxis type="number" domain={[0, 150]} tick={{ fontSize: 12 }} />
+                                                    <YAxis type="category" dataKey="teamName" tick={{ fontSize: 12 }} width={150} />
+                                                    <Tooltip formatter={(v) => `${v.toFixed(1)}%`} />
+                                                    <Bar dataKey="goalPct" radius={[0, 4, 4, 0]}>
+                                                        {teamData.map((entry, i) => (
+                                                            <Cell key={i} fill={entry.goalPct >= 100 ? '#22c55e' : entry.goalPct >= 80 ? '#eab308' : '#ef4444'} />
+                                                        ))}
+                                                    </Bar>
+                                                </BarChart>
+                                            </ResponsiveContainer>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Team Performance */}
+                            {activePage === 'team' && (
+                                <div className="space-y-6">
+                                    <div className="grid grid-cols-3 gap-4">
+                                        {teamData.map(team => (
+                                            <div key={team.teamId} className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+                                                <h3 className="font-semibold text-gray-900 mb-3">{team.teamName}</h3>
+                                                <div className="space-y-2 text-sm">
+                                                    <div className="flex justify-between">
+                                                        <span className="text-gray-500">Total Calls</span>
+                                                        <span className="font-medium">{team.calls}</span>
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span className="text-gray-500">Missed %</span>
+                                                        <StatusBadge value={100 - team.missedPct} thresholds={{ good: 95, warn: 85 }} />
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span className="text-gray-500">Goal %</span>
+                                                        <StatusBadge value={team.goalPct} />
+                                                    </div>
+                                                    <div className="flex justify-between">
+                                                        <span className="text-gray-500">Talk Minutes</span>
+                                                        <span className="font-medium">{team.talkMinutes}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+                                        <div className="px-5 py-4 border-b border-gray-100">
+                                            <h3 className="font-semibold text-gray-900">Agent Performance</h3>
+                                            <p className="text-gray-500 text-sm">Sorted by Missed % (best to worst)</p>
+                                        </div>
+                                        <table className="w-full">
+                                            <thead className="bg-gray-50">
+                                                <tr>
+                                                    <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Agent</th>
+                                                    <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Team</th>
+                                                    <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Total Calls</th>
+                                                    <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Missed %</th>
+                                                    <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Goal %</th>
+                                                    <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Talk Mins</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-100">
+                                                {agentData.map(agent => (
+                                                    <tr key={agent.agentId} className="hover:bg-gray-50">
+                                                        <td className="px-5 py-4">
+                                                            <p className="font-medium text-gray-900">{agent.agentName}</p>
+                                                            <p className="text-gray-400 text-xs">{agent.role}</p>
+                                                        </td>
+                                                        <td className="px-5 py-4 text-gray-600 text-sm">{agent.teamName}</td>
+                                                        <td className="px-5 py-4 text-right font-medium">{agent.calls}</td>
+                                                        <td className="px-5 py-4 text-right">
+                                                            <StatusBadge value={100 - agent.missedPct} thresholds={{ good: 95, warn: 85 }} />
+                                                        </td>
+                                                        <td className="px-5 py-4 text-right">
+                                                            <StatusBadge value={agent.goalPct} />
+                                                        </td>
+                                                        <td className="px-5 py-4 text-right font-medium">{agent.talkMinutes}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Daily Metrics */}
+                            {activePage === 'daily' && (
+                                <div className="space-y-6">
+                                    <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+                                        <h3 className="font-semibold text-gray-900 mb-4">Daily Breakdown</h3>
+                                        <ResponsiveContainer width="100%" height={300}>
+                                            <BarChart data={trendData}>
+                                                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                                                <XAxis dataKey="displayDate" tick={{ fontSize: 12 }} />
+                                                <YAxis tick={{ fontSize: 12 }} />
+                                                <Tooltip />
+                                                <Bar dataKey="calls" fill="#800020" radius={[4, 4, 0, 0]} name="Total Calls" />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+
+                                    <div className="bg-white rounded-lg shadow-sm border border-gray-100">
+                                        <div className="px-5 py-4 border-b border-gray-100">
+                                            <h3 className="font-semibold text-gray-900">Daily Summary</h3>
+                                        </div>
+                                        <table className="w-full">
+                                            <thead className="bg-gray-50">
+                                                <tr>
+                                                    <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Date</th>
+                                                    <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Total Calls</th>
+                                                    <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Missed</th>
+                                                    <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase">Missed %</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-100">
+                                                {trendData.map(day => (
+                                                    <tr key={day.date} className="hover:bg-gray-50">
+                                                        <td className="px-5 py-4 font-medium text-gray-900">{day.date}</td>
+                                                        <td className="px-5 py-4 text-right">{day.calls}</td>
+                                                        <td className="px-5 py-4 text-right">{day.missed}</td>
+                                                        <td className="px-5 py-4 text-right">
+                                                            <StatusBadge value={100 - parseFloat(day.missedPct)} thresholds={{ good: 95, warn: 85 }} />
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+</html>
