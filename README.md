@@ -1,6 +1,6 @@
 # Productivity Dashboard
 
-A native web app prototype for call center analytics and agent performance tracking, designed for a financial services company to replace manual reporting of phone activity. Integrates with the RingCentral API data model and serves as the operational counterpart to the [Enterprise BI Platform](https://github.com/joshuamills1215/enterprise-bi-platform).
+A native web app prototype for call center analytics and agent performance tracking, designed for a financial services company to replace manual reporting of phone activity. Integrates with the RingCentral API data model and serves as the operational counterpart to the [Enterprise BI Platform](https://github.com/jmills1215/enterprise-bi-platform).
 
 ## Features
 
@@ -80,7 +80,7 @@ This dashboard is one half of an enterprise analytics platform:
 
 | Repository | Domain | Focus |
 |------------|--------|-------|
-| [Enterprise BI Platform](https://github.com/joshuamills1215/enterprise-bi-platform) | Financial KPIs | Revenue, margins, portfolio metrics |
+| [Enterprise BI Platform](https://github.com/jmills1215/enterprise-bi-platform) | Financial KPIs | Revenue, margins, portfolio metrics |
 | **This repo** | Operational metrics | Call volume, agent productivity, team performance |
 
 Both prototypes are designed to merge into a unified platform in production.
@@ -91,4 +91,4 @@ This project is a portfolio prototype and is not intended for production use.
 
 ---
 
-Built by [Joshua Mills](https://github.com/joshuamills1215)
+Built by [Joshua Mills](https://github.com/jmills1215)
